@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Seamless Carousel — Instagram Swipe Post Splitter</title>
-<meta name="description" content="Split one large image into perfectly aligned, seamless Instagram carousel slides. Free, private, runs entirely in your browser.">
+<title>Carousel Studio — Instagram Carousel Design Engine</title>
+<meta name="description" content="Upload your photos and instantly get many art-directed Instagram carousel designs. Pick one, customize it, export pixel-perfect slides. Free, private, in your browser.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎞️</text></svg>">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-screen="upload">
 
 <header class="app-header">
-  <div class="logo">
+  <button id="btn-home" class="logo" type="button">
     <span class="logo-mark" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <rect x="2.5" y="5" width="8" height="14" rx="1.5"/>
@@ -19,133 +19,139 @@
         <path d="M10.5 9.5 L13.5 9.5 M10.5 14.5 L13.5 14.5" stroke-dasharray="1.5 1.8"/>
       </svg>
     </span>
-    <div>
-      <h1>Seamless Carousel</h1>
-      <p class="tagline">Split one image into a perfectly aligned Instagram swipe post</p>
-    </div>
-  </div>
-  <button id="btn-replace" class="btn btn-ghost hidden" type="button">Replace image</button>
+    <span class="logo-text">
+      <strong>Carousel Studio</strong>
+      <small>Art-directed Instagram carousels from your photos</small>
+    </span>
+  </button>
+  <nav class="header-actions">
+    <span id="ingest-bar" class="muted hidden"></span>
+    <a class="btn btn-ghost btn-sm" href="classic/" title="The original single-image seamless splitter">Classic splitter</a>
+  </nav>
 </header>
 
 <main class="app-main">
 
-  <!-- ============ Empty state / upload ============ -->
-  <section id="upload-screen" class="upload-screen">
+  <!-- ============ Upload ============ -->
+  <section id="screen-upload" class="upload-screen">
     <div id="dropzone" class="dropzone" role="button" tabindex="0"
-         aria-label="Upload an image. Drag and drop or press Enter to browse.">
+         aria-label="Upload photos. Drag and drop or press Enter to browse.">
       <div class="dropzone-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 16V4M12 4l-4 4M12 4l4 4"/>
-          <path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/>
+          <rect x="3" y="5" width="13" height="15" rx="1.5"/>
+          <rect x="8" y="3" width="13" height="15" rx="1.5" opacity="0.5"/>
+          <circle cx="8" cy="11" r="1.6"/><path d="M3 17l4-4 3 3 3.5-3.5L16 15"/>
         </svg>
       </div>
-      <p class="dropzone-title">Drop your image here</p>
-      <p class="dropzone-sub">or <span class="link">browse files</span> — JPG, PNG, WebP…</p>
-      <p class="dropzone-hint">Wide panoramas work best. Everything stays on your device.</p>
+      <p class="dropzone-title">Drop your photos here</p>
+      <p class="dropzone-sub">or <span class="link">browse files</span> — add 3, 5, 8, 10+ photos at once</p>
+      <p class="dropzone-hint">You'll instantly get many art-directed carousel designs to choose from.<br>Everything stays on your device.</p>
     </div>
-    <input type="file" id="file-input" accept="image/*" hidden>
+    <input type="file" id="file-input" accept="image/*" multiple hidden>
+    <p class="samples-row"><button id="btn-samples" class="btn btn-ghost" type="button">Try it with sample photos</button></p>
 
     <div class="how-it-works">
-      <div class="step"><span class="step-num">1</span>Upload one large image</div>
-      <div class="step"><span class="step-num">2</span>Pick slides &amp; position it</div>
-      <div class="step"><span class="step-num">3</span>Download &amp; post in order</div>
+      <div class="step"><span class="step-num">1</span>Upload your photos</div>
+      <div class="step"><span class="step-num">2</span>Browse generated designs</div>
+      <div class="step"><span class="step-num">3</span>Customize &amp; export</div>
     </div>
+  </section>
+
+  <!-- ============ Design feed ============ -->
+  <section id="screen-feed" class="feed hidden">
+    <div class="tray panel">
+      <div class="tray-head"><h2>Your photos <span class="muted tray-count"></span></h2></div>
+      <div class="tray-items"></div>
+    </div>
+
+    <div class="filters panel">
+      <div class="filter-group"><span class="flabel">Slides</span><div id="filter-slides" class="chips"></div></div>
+      <div class="filter-group"><span class="flabel">Style</span><div id="filter-tags" class="chips"></div></div>
+    </div>
+
+    <p id="feed-count" class="muted feed-count"></p>
+    <p id="feed-empty" class="feed-empty hidden"></p>
+    <div id="feed-grid" class="feed-grid"></div>
+    <p class="more-row"><button id="btn-more" class="btn btn-ghost" type="button">Generate more designs</button></p>
   </section>
 
   <!-- ============ Editor ============ -->
-  <section id="editor-screen" class="editor hidden">
-
-    <div class="editor-canvas-col">
-      <div class="panel">
-        <div class="panel-head">
-          <h2>Seamless preview</h2>
-          <span class="muted" id="strip-size-label"></span>
-        </div>
-        <div id="strip-wrap" class="strip-wrap">
-          <canvas id="strip-canvas" tabindex="0"
-                  aria-label="Carousel preview. Drag to reposition, scroll or pinch to zoom, arrow keys to nudge."></canvas>
-        </div>
-        <p class="canvas-help">Drag to reposition · scroll / pinch to zoom · arrow keys to nudge</p>
+  <section id="screen-editor" class="editor hidden">
+    <div class="ed-toolbar">
+      <button id="btn-back" class="btn btn-ghost btn-sm" type="button">‹ Designs</button>
+      <div class="ed-toolbar-mid">
+        <button id="btn-undo" class="btn btn-ghost btn-sm" type="button" title="Undo (Ctrl+Z)" disabled>↩ Undo</button>
+        <button id="btn-redo" class="btn btn-ghost btn-sm" type="button" title="Redo" disabled>↪ Redo</button>
+        <span id="slide-indicator" class="muted"></span>
       </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h2>Slides <span class="muted" id="slide-count-label"></span></h2>
-          <span class="muted">post in this order →</span>
-        </div>
-        <div id="thumbs" class="thumbs" aria-label="Individual slide previews"></div>
+      <div class="ed-toolbar-right">
+        <button id="btn-preview" class="btn btn-ghost btn-sm" type="button">Preview</button>
+        <button id="btn-export" class="btn btn-primary btn-sm" type="button">Export</button>
       </div>
     </div>
 
-    <aside class="editor-controls">
+    <div class="ed-body">
+      <aside class="ed-tray panel">
+        <h2>Photos</h2>
+        <div class="tray-items"></div>
+      </aside>
 
-      <div class="panel">
-        <h2>Layout</h2>
-
-        <div class="control-row">
-          <label for="slide-count">Slides</label>
-          <div class="stepper">
-            <button id="slides-minus" class="stepper-btn" type="button" aria-label="Fewer slides">−</button>
-            <input id="slide-count" type="number" min="2" max="20" step="1" value="3" inputmode="numeric">
-            <button id="slides-plus" class="stepper-btn" type="button" aria-label="More slides">+</button>
-          </div>
+      <div class="ed-center">
+        <div class="ed-canvas-wrap panel">
+          <canvas id="ed-canvas" aria-label="Slide editor. Tap a frame to select, tap again to crop, drag to move."></canvas>
         </div>
-
-        <div class="control-row">
-          <label for="preset">Format</label>
-          <select id="preset">
-            <option value="p45" selected>Portrait 4:5 — 1080×1350 (recommended)</option>
-            <option value="p34">Portrait 3:4 — 1080×1440</option>
-            <option value="sq">Square 1:1 — 1080×1080</option>
-            <option value="ls">Landscape 1.91:1 — 1080×566</option>
-          </select>
+        <div class="ed-slide-actions">
+          <button id="btn-slide-left" class="btn btn-ghost btn-sm" type="button" title="Move slide left">◀ Move</button>
+          <button id="btn-slide-right" class="btn btn-ghost btn-sm" type="button" title="Move slide right">Move ▶</button>
+          <button id="btn-slide-add" class="btn btn-ghost btn-sm" type="button" title="Add a slide after this one">＋ Slide</button>
+          <button id="btn-slide-del" class="btn btn-ghost btn-sm danger" type="button" title="Remove this slide">Remove</button>
         </div>
-
-        <div class="control-row">
-          <label for="zoom">Zoom</label>
-          <div class="zoom-controls">
-            <input id="zoom" type="range" min="0" max="100" step="0.1" value="0" aria-label="Zoom">
-            <button id="btn-fit" class="btn btn-ghost btn-sm" type="button" title="Reset position and zoom">Fit</button>
-          </div>
-        </div>
-
-        <p id="quality-hint" class="quality-hint hidden"></p>
+        <div id="filmstrip" class="filmstrip"></div>
       </div>
 
-      <div class="panel">
-        <h2>Export</h2>
-
-        <div class="control-row">
-          <label>Type</label>
-          <div class="seg" role="radiogroup" aria-label="Export file type">
-            <button id="fmt-jpeg" class="seg-btn active" type="button" role="radio" aria-checked="true">JPG</button>
-            <button id="fmt-png" class="seg-btn" type="button" role="radio" aria-checked="false">PNG</button>
-          </div>
-        </div>
-
-        <div class="control-row" id="jpeg-quality-row">
-          <label for="jpeg-quality">Quality <span id="jpeg-quality-label" class="muted">92</span></label>
-          <input id="jpeg-quality" type="range" min="60" max="100" step="1" value="92">
-        </div>
-
-        <button id="btn-export" class="btn btn-primary btn-block" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 4v12M12 16l-4-4M12 16l4-4"/><path d="M4 17v1.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V17"/>
-          </svg>
-          <span id="btn-export-label">Download all slides (ZIP)</span>
-        </button>
-        <p class="muted export-note" id="export-note"></p>
-      </div>
-
-    </aside>
+      <aside id="inspector" class="ed-inspector panel"></aside>
+    </div>
   </section>
 </main>
 
+<!-- ============ Instagram-style preview ============ -->
+<div id="preview" class="overlay hidden">
+  <div class="phone">
+    <div class="phone-top"><span id="preview-handle"></span><button id="preview-close" class="btn btn-ghost btn-sm" type="button">Close</button></div>
+    <div id="preview-slides" class="pv-scroll"></div>
+    <div id="preview-dots" class="pv-dots"></div>
+    <div class="phone-caption">Swipe through — this is exactly what exports.</div>
+  </div>
+</div>
+
+<!-- ============ Export sheet ============ -->
+<div id="export-sheet" class="overlay hidden">
+  <div class="sheet panel">
+    <div class="sheet-head"><h2>Export slides</h2><button id="export-close" class="btn btn-ghost btn-sm" type="button">Close</button></div>
+    <div class="control-row">
+      <label>Type</label>
+      <div class="seg">
+        <button id="fmt-jpg" class="seg-btn active" type="button">JPG</button>
+        <button id="fmt-png" class="seg-btn" type="button">PNG</button>
+      </div>
+    </div>
+    <div class="control-row" id="quality-row">
+      <label>Quality <span id="quality-v" class="muted">92</span></label>
+      <input id="quality" type="range" min="60" max="100" step="1" value="92">
+    </div>
+    <button id="btn-zip" class="btn btn-primary btn-block" type="button">Download all slides (ZIP)</button>
+    <p id="export-note" class="muted export-note"></p>
+    <p id="export-progress" class="muted export-note"></p>
+    <div id="export-list" class="export-list"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
 <footer class="app-footer">
-  <p>100% private — your image never leaves this browser tab.</p>
+  <p>100% private — your photos never leave this browser tab. · <a href="classic/">Classic seamless splitter</a></p>
 </footer>
 
-<script src="zip.js"></script>
-<script src="app.js"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
